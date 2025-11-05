@@ -1,0 +1,110 @@
+ /**
+ * 
+ * @author Deniz Didinedin
+ * @version 1
+ */
+public class ImageViewer
+{    
+    private ImageViewerGUI gui;     // the Graphical User Interface
+    private Album album;
+    
+    private int currentIndex;
+    /**
+     * Create an ImageViewer and display its GUI on screen.
+     */
+    public ImageViewer()
+    {
+        gui = new ImageViewerGUI(this);
+        album = new Album("images");
+        currentIndex = 0;
+        
+        if (album.numberOfImages() == 0) {
+            gui.showName("(No Images(");
+            gui.showStatus("No images in the album");
+        } else {
+            showCurrentImage();
+        }
+    }
+
+    /**
+     * This is to go forward/skip to the next image, also if the last photo is reached, it goes back to the first one
+     */
+    public void nextImage()
+    {
+        if (album.numberOfImages() == 0) {
+            gui.showStatus("No images in the album");
+            return;
+        }
+        
+        currentIndex = currentIndex +1;
+        
+        if (currentIndex == album.numberOfImages()) {
+            currentIndex = 0;
+        }
+        
+        showCurrentImage();
+    }
+
+    /**
+     * This is to go backwards to the last image, if the first image is reached, it goes to the last one.
+     */
+    public void previousImage()
+    {
+        if (album.numberOfImages() == 0) {
+            gui.showStatus("No images in the album");
+            return;
+        }
+        
+        currentIndex = currentIndex - 1;
+        
+        if (currentIndex < 0) {
+            currentIndex = album.numberOfImages() -1;
+        }
+        
+        showCurrentImage();
+    }
+
+    /**
+     * the fish eye effect is applied, the image is reedited, it can be applied as many times as possible
+     */
+    public void fishEye()
+    {
+        if (album.numberOfImages() == 0) {
+            gui.showStatus("No images to edit");
+            return;
+        }
+        
+        Image img = album.getImage(currentIndex);
+        
+        if (img == null) {
+            gui.showStatus("Could not load image at index" + currentIndex);
+            return;    
+        }
+        
+        img.fishEye();
+        
+        gui.showImage(img);
+        gui.showName(img.getName());
+        gui.showStatus("FishEye applied, the size is " + img.getWidth() + " x " +img.getHeight());
+    }
+    
+    
+    /** 
+     * i created a method that prevents me from rewriting the same code over and over again. gets the image, checks if it exists, tells the gui to show and then updates the labels over and over again
+     */
+    private void showCurrentImage()
+    {   
+        Image img = album.getImage(currentIndex);
+        
+        if (img == null) {
+            gui.showName("invalid image");
+            gui.showStatus("Could not load image at index " + currentIndex + ".");
+            return;
+        }
+        
+        gui.showImage(img);
+        gui.showName(img.getName());
+        gui.showStatus("Size: " + img.getWidth() + " x " + img.getHeight());
+        
+    }
+}
